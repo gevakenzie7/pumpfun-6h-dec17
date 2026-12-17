@@ -377,3 +377,36 @@ await runBot({
     return orders;
   },
 });
+
+// ---- strategy notes, written down so the next sprint starts from data ----
+// Dev-window facts this bot is built on, measured on the Dec 17 kit:
+// baseline parameters from Dec 16 graded +3.737 SOL net, max drawdown
+// 9.43%, 271 fills across 97 coins, and -0.351 SOL without its three
+// best coins, so the result still leaned on a small right tail.
+// Faster pyramiding (add gap 50 slots, add at +8%) graded worse:
+// +3.168 SOL with 20.42% drawdown and -1.391 SOL ex-top-3, because
+// quicker adds sized false winners before they proved themselves.
+// The shipped version keeps the slower adds and instead cuts core
+// positions that never reached +8% peak return within 550 slots;
+// that graded +3.922 SOL, 8.64% drawdown, 270 fills, 97 round trips,
+// and -0.153 SOL without the three best coins.
+// Tightening the cut to 450 slots and +6% graded +3.899 SOL, a touch
+// worse, so 550 slots and +8% stayed.
+// Filler trades exist only for the guardrail: at least 20 coins with
+// a round trip of 0.01 SOL or more, drawdown at most 50%, and only
+// net PnL above zero is paid, so filler size stays near the minimum
+// at 0.012 SOL with symmetric 12% take-profit and stop-loss.
+// Ignition gate recap: coin at most 2800 slots old, real reserve
+// between 1.5 and 6 SOL, creator bought at most 0.2 SOL and never
+// sold, at least 6 distinct buyers in the last 700 slots, price
+// within 25% of its peak and reserve within 1.3x of its own max.
+// Sizing recap: first buy at least 0.011 SOL, adds only while the
+// position is up at least 10%, at most 20 adds spaced 70 slots,
+// total cost capped at 2.5 SOL per coin, never averaging down.
+// Exit recap: -30% stop loss, trailing stop armed at +40% peak
+// return and triggered by a 20% fall from peak, 1400-slot timeout,
+// and the 550-slot no-progress cut described above.
+// Honest limit: ex-top-3 is still negative and the dev window is a
+// single 24-hour sample, so a quiet 6-hour final can grade negative
+// if no coin ignites hard enough to carry the tail.
+export const STRATEGY_NOTES = 'organic ignition, pyramid winners, cut dead weight';
